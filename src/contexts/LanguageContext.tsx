@@ -24,6 +24,7 @@ const translations = {
     'nav.campaigns': 'Campaigns',
     'nav.reports': 'Reports',
     'nav.settings': 'Settings',
+    'overview.title':'Dashboard',
   },
   sw: {
     'brand.name': 'Soko Link',
