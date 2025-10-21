@@ -20,7 +20,7 @@ const StorefrontHome = () => {
   const getStoreInfo = (storeName: string | undefined) => {
     if (storeName?.includes('ulonda')) {
       return {
-        name: "Ulonda's Kitchen",
+        name: "Ulonda's Kitchenz",
         description: "Authentic Tanzanian cuisine and traditional spices. We bring you the finest ingredients and ready-to-cook meals that celebrate our rich culinary heritage. Fresh, natural, and full of flavor.",
         rating: 4.8,
         reviews: 287,

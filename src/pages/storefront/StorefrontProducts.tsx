@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,31 @@ const StorefrontProducts = () => {
   const [sortBy, setSortBy] = useState("");
   const [category, setCategory] = useState("");
   const { toast } = useToast();
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetch("https://api.sokolink.store/api/v1/products?page=1")
+      .then((res) => res.json())
+      .then((data) => {
+        console.log("API response:", data.message);
+        console.log("API response:", data.data.data);
+        // find where the product list actually is
+        const productsArray =
+          Array.isArray(data.data.data)
+            ? data.data.data
+            : [];
+
+        setProducts(productsArray);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setError(err.message);
+        setLoading(false);
+      });
+  }, []);
 
   const addToCart = (productName: string) => {
     toast({
@@ -23,7 +48,7 @@ const StorefrontProducts = () => {
     });
   };
 
-  const products = [
+  const pproducts = [
     { 
       id: 1, 
       name: "Luna Beats T-Shirt - Black", 
@@ -127,7 +152,7 @@ const StorefrontProducts = () => {
             <Card key={product.id} className="bg-white/90 backdrop-blur-sm hover:shadow-xl transition-all duration-300">
               <CardContent className="p-4">
                 <div className="relative">
-                  {!product.inStock && (
+                  {product.stock_qty < 1 && (
                     <Badge className="absolute top-2 left-2 z-10 bg-red-500 text-white">
                       Sold out
                     </Badge>
@@ -142,7 +167,7 @@ const StorefrontProducts = () => {
                 </div>
                 
                 <Badge variant="outline" className="mb-2 text-xs">
-                  {product.category}
+                  {product.category.name}
                 </Badge>
                 
                 <h3 className="font-semibold mb-2 text-gray-900">{product.name}</h3>
@@ -154,7 +179,7 @@ const StorefrontProducts = () => {
                 
                 <div className="flex items-center justify-between mb-3">
                   <span className="font-bold text-lg text-gray-900">TSh {product.price.toLocaleString()}</span>
-                  {product.inStock ? (
+                  {product.stock_qty > 0 ? (
                     <span className="text-green-600 text-sm">In Stock</span>
                   ) : (
                     <span className="text-red-600 text-sm">Out of Stock</span>
@@ -162,7 +187,7 @@ const StorefrontProducts = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Link to={`/shop/${storeName}/product/${product.id}`}>
+                  <Link to={`/shop/${storeName}/product/${product.slug}`}>
                     <Button variant="outline" className="w-full">
                       View Details
                     </Button>
@@ -181,6 +206,7 @@ const StorefrontProducts = () => {
             </Card>
           ))}
         </div>
+
       </div>
     </div>
   );

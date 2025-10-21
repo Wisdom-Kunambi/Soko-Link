@@ -1,18 +1,28 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Search, Star, Store, MapPin } from "lucide-react";
+//import { useStore } from "@/hooks/useStores";
 
 const StoreDirectory = () => {
   const [searchQuery, setSearchQuery] = useState("");
+  const [data, setData] = useState([]);
+
+  useEffect(() => {
+    fetch("https://api.sokolink.store/api/v1/stores")
+    .then((res) => res.json())
+    .then((data) => setData(data));
+  }, []);
+
+  console.log(data);
 
   const stores = [
     { 
-      name: "Ulonda's Kitchen", 
+      name: "Ulonda's Kitchenz", 
       category: "Food & Beverages", 
       rating: 4.8, 
       products: 45,

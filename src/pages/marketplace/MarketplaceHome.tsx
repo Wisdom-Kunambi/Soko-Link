@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,13 +9,13 @@ import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const MarketplaceHome = () => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [followedStores, setFollowedStores] = useState<number[]>([]);
-  const { toast } = useToast();
-  const { t } = useLanguage();
+const [searchQuery, setSearchQuery] = useState("");
+const [followedStores, setFollowedStores] = useState<number[]>([]);
+const { toast } = useToast();
+const { t } = useLanguage();
 
-  const handleFollowStore = (storeId: number, storeName: string) => {
-    const isFollowing = followedStores.includes(storeId);
+const handleFollowStore = (storeId: number, storeName: string) => {
+const isFollowing = followedStores.includes(storeId);
     
     if (isFollowing) {
       setFollowedStores(prev => prev.filter(id => id !== storeId));
@@ -33,7 +32,57 @@ const MarketplaceHome = () => {
     }
   };
 
-  const featuredStores = [
+  const [featuredStores, setFeaturedStores] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+      fetch("https://api.sokolink.store/api/v1/stores")
+        .then((res) => res.json())
+        .then((data) => {
+          console.log("API response:", data.message);
+          console.log("API response:", data.data);
+          // find where the store list actually is
+          const storesArray =
+            Array.isArray(data.data)
+              ? data.data
+              : [];
+  
+          setFeaturedStores(storesArray);
+          setLoading(false);
+        })
+        .catch((err) => {
+          console.error(err);
+          setError(err.message);
+          setLoading(false);
+        });
+    }, []);
+
+    useEffect(() => {
+      fetch("https://api.sokolink.store/api/v1/categories")
+        .then((res) => res.json())
+        .then((data) => {
+          console.log("API response:", data.message);
+          console.log("API response:", data.data);
+          // find where the store list actually is
+          const categoryArray =
+            Array.isArray(data.data)
+              ? data.data
+              : [];
+  
+          setCategories(categoryArray);
+          setLoading(false);
+        })
+        .catch((err) => {
+          console.error(err);
+          setError(err.message);
+          setLoading(false);
+        });
+    }, []);
+  
+
+  const featuredStoress = [
     {
       id: 1,
       name: "Ulonda's Kitchen",
@@ -96,7 +145,7 @@ const MarketplaceHome = () => {
     }
   ];
 
-  const categories = [
+  const categoriess = [
     { name: "Chakula na Vinywaji", icon: "🍽️", count: 145, image: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=400&h=300&fit=crop&crop=center" },
     { name: "Vifaa vya Umeme", icon: "📱", count: 82, image: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop&crop=center" },
     { name: "Mavazi", icon: "👕", count: 128, image: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=400&h=300&fit=crop&crop=center" },
@@ -203,13 +252,13 @@ const MarketplaceHome = () => {
                       </p>
                       <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
                         <MapPin className="w-4 h-4" />
-                        {store.location}
+                        {store.country}, {store.region}
                       </div>
                       <div className="flex items-center gap-1 mb-4">
                         <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                         <span className="font-medium">{store.rating}</span>
                         <span className="text-sm text-muted-foreground">
-                          ({store.reviews} {t('marketplace.reviews')})
+                          ({store.review_count} {t('marketplace.reviews')})
                         </span>
                       </div>
                     </div>
