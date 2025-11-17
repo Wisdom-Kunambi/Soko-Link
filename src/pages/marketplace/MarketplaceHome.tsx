@@ -329,6 +329,7 @@ const isFollowing = followedStores.includes(storeId);
             <Card className="bg-gradient-to-br from-blue-50 to-green-50">
               <CardContent className="p-6">
                 <div className="flex items-center gap-3 mb-4">
+                  
                   <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
                     AS
                   </div>
